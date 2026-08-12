@@ -366,7 +366,6 @@ export function UserProfilePanel({
       (contact) => contact.pubkey.toLowerCase() === pubkeyLower,
     ) ??
       false);
-
   const profileChannels = React.useMemo(
     () =>
       deriveProfileChannels(
@@ -377,7 +376,6 @@ export function UserProfilePanel({
       ),
     [pubkeyLower, relayAgent, managedAgent, channelsQuery.data],
   );
-
   const channelIdToName = React.useMemo(() => {
     const map: Record<string, string> = {};
     for (const channel of channelsQuery.data ?? []) {
@@ -385,7 +383,6 @@ export function UserProfilePanel({
     }
     return map;
   }, [channelsQuery.data]);
-
   const targetKey =
     effectivePubkey ?? `persona:${resolvedPersona?.id ?? "unknown"}`;
   const prevTargetKeyRef = React.useRef(targetKey);
@@ -730,6 +727,10 @@ export function UserProfilePanel({
       isAgentActionPending={isAgentActionPending}
       isBot={isBot}
       managedAgent={managedAgent}
+      memoryCount={memoryCount}
+      memoriesLoading={memoryQuery.isLoading}
+      channelCount={profileChannels.length}
+      channelsLoading={channelsQuery.isLoading}
       onDeleteAgent={handleDeleteAgent}
       onDeletePersona={handleDeletePersona}
       onDuplicatePersona={handleDuplicatePersona}
@@ -774,7 +775,6 @@ export function UserProfilePanel({
       viewerIsOwner,
     },
   );
-
   const profileBody = (
     <AuxiliaryPanelBody
       className={cn(

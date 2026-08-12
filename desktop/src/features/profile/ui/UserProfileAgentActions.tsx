@@ -37,6 +37,10 @@ export function UserProfileAgentSettingsMenu({
   isPending,
   isBot = false,
   managedAgent,
+  memoryCount,
+  memoriesLoading,
+  channelCount,
+  channelsLoading,
   onDelete,
   onDuplicatePersona,
   onExportPersona,
@@ -47,6 +51,10 @@ export function UserProfileAgentSettingsMenu({
   isPending: boolean;
   isBot?: boolean;
   managedAgent?: ManagedAgent;
+  memoryCount?: number;
+  memoriesLoading?: boolean;
+  channelCount?: number;
+  channelsLoading?: boolean;
   onDelete?: () => void;
   onDuplicatePersona?: () => void;
   onExportPersona?: () => void;
@@ -201,7 +209,12 @@ export function UserProfileAgentSettingsMenu({
       {shouldConfirmAgentDelete ? (
         <AgentDeleteConfirmDialog
           agent={managedAgent}
+          channelCount={channelCount}
+          channelsLoading={channelsLoading}
           isPending={isPending}
+          memoryCount={memoryCount}
+          memoriesLoading={memoriesLoading}
+          onExport={onExportPersona}
           onConfirm={() => {
             setDeleteConfirmOpen(false);
             onDelete();
@@ -222,6 +235,10 @@ export function UserProfileAgentSettingsMenuSlot({
   isAgentActionPending,
   isBot,
   managedAgent,
+  memoryCount,
+  memoriesLoading,
+  channelCount,
+  channelsLoading,
   onDeleteAgent,
   onDeletePersona,
   onDuplicatePersona,
@@ -237,6 +254,10 @@ export function UserProfileAgentSettingsMenuSlot({
   isAgentActionPending: boolean;
   isBot: boolean;
   managedAgent?: ManagedAgent;
+  memoryCount: number | undefined;
+  memoriesLoading: boolean;
+  channelCount: number;
+  channelsLoading: boolean;
   onDeleteAgent: () => void;
   onDeletePersona: () => void;
   onDuplicatePersona: () => void;
@@ -263,6 +284,10 @@ export function UserProfileAgentSettingsMenuSlot({
       <UserProfileAgentSettingsMenu
         {...sharedProps}
         managedAgent={managedAgent}
+        memoryCount={memoryCount}
+        memoriesLoading={memoriesLoading}
+        channelCount={channelCount}
+        channelsLoading={channelsLoading}
         onDelete={onDeleteAgent}
         onToggleAutoStart={onToggleAutoStart}
       />
@@ -293,45 +318,84 @@ export function UserProfileAgentSettingsMenuSlot({
 
 function AgentDeleteConfirmDialog({
   agent,
+  channelCount,
+  channelsLoading,
   isPending,
+  memoryCount,
+  memoriesLoading,
   onConfirm,
+  onExport,
   onOpenChange,
   open,
 }: {
   agent: ManagedAgent;
+  channelCount?: number;
+  channelsLoading?: boolean;
   isPending: boolean;
+  memoryCount?: number;
+  memoriesLoading?: boolean;
   onConfirm: () => void;
+  onExport?: () => void;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
   const isProviderAgent = agent.backend.type === "provider";
+  const showExportRecommendation =
+    onExport !== undefined && memoryCount !== undefined && memoryCount > 0;
 
   return (
     <AlertDialog onOpenChange={onOpenChange} open={open}>
       <AlertDialogContent data-testid="agent-delete-confirm-dialog">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this agent?</AlertDialogTitle>
+          <AlertDialogTitle>Delete {agent.name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Deleting this agent stops and removes the agent from this community.
+            This permanently removes the agent, its saved key, and its channel
+            access.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-          <li>Removes the local management record and saved agent key</li>
-          <li>Removes the agent from every channel it belongs to</li>
-          <li>
-            Archives the agent&apos;s identity on the relay so it no longer
-            appears in member lists or mention suggestions
-          </li>
-          <li>
-            {isProviderAgent
-              ? "Requests remote deletion; if it is online, Buzz first sends a shutdown command when possible. If the deployment cannot be reached through a channel, the remote process may keep running without local management."
-              : "Stops any local agent process before deleting the record"}
-          </li>
-        </ul>
-        <p className="text-sm text-muted-foreground">
-          You can also archive this agent from the profile settings menu if you
-          want to hide the agent instead of removing it.
-        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-lg border bg-muted/30 px-4 py-3">
+            <p className="text-xs text-muted-foreground">Memories</p>
+            <p
+              className="mt-1 text-2xl font-semibold tabular-nums"
+              data-testid="agent-delete-memory-count"
+            >
+              {memoriesLoading ? "…" : (memoryCount ?? "—")}
+            </p>
+          </div>
+          <div className="rounded-lg border bg-muted/30 px-4 py-3">
+            <p className="text-xs text-muted-foreground">Channels</p>
+            <p
+              className="mt-1 text-2xl font-semibold tabular-nums"
+              data-testid="agent-delete-channel-count"
+            >
+              {channelsLoading ? "…" : (channelCount ?? "—")}
+            </p>
+          </div>
+        </div>
+        {showExportRecommendation ? (
+          <p className="text-sm text-muted-foreground">
+            Want a backup?{" "}
+            <Button
+              className="h-auto p-0 align-baseline font-medium"
+              data-testid="agent-delete-export-action"
+              onClick={() => {
+                onOpenChange(false);
+                onExport();
+              }}
+              type="button"
+              variant="link"
+            >
+              Export this agent
+            </Button>
+            .
+          </p>
+        ) : null}
+        {isProviderAgent ? (
+          <p className="text-sm text-muted-foreground">
+            The remote process may keep running if Buzz can&apos;t reach it.
+          </p>
+        ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button type="button" variant="outline">
