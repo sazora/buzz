@@ -377,7 +377,7 @@ function AgentDeleteConfirmDialog({
           <p className="text-sm text-muted-foreground">
             Want a backup?{" "}
             <Button
-              className="h-auto p-0 align-baseline font-medium"
+              className="h-auto p-0 align-baseline font-medium underline underline-offset-2"
               data-testid="agent-delete-export-action"
               onClick={() => {
                 onOpenChange(false);
