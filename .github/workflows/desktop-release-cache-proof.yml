@@ -12,7 +12,7 @@ jobs:
   macos:
     name: Prove macOS ${{ matrix.target }} cache visibility
     if: github.repository == 'block/buzz'
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 15
     strategy:
       fail-fast: false
